@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1b1e3f">
+<title>Decola G9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1e3f;--card:#262a56;--ink:#f3f4ff;--soft:#b3b8e0;--line:rgba(255,255,255,.14);--c:#ffb53d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2c3170,var(--bg) 60%);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;min-height:100dvh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit}
+input{width:100%;font-size:18px;background:#14173a;border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink)}
+input:focus{outline:none;border-color:var(--c)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.btn{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--c);color:#16100a;font-family:Fredoka;font-weight:600;font-size:22px;cursor:pointer}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:18px}
+main{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px 28px;display:flex;flex-direction:column;gap:18px;min-height:100dvh}
+.top{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;font-weight:700}
+.top svg{width:28px;height:28px}
+.top .me{margin-left:auto;background:var(--k);color:#111;border-radius:999px;padding:2px 10px;font-weight:800}
+.hero{text-align:center;display:grid;gap:8px;justify-items:center;margin-top:6px}
+.hero svg{width:96px;height:auto}
+.hero h1{font-size:44px}
+.hero p{color:var(--soft);margin:0}
+.segs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.segs button{min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:16px;cursor:pointer;padding:8px}
+.segs button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#111}
+label.f{display:grid;gap:6px;color:var(--soft);font-weight:700;font-size:15px}
+.card{background:var(--card);border-radius:20px;padding:18px;display:grid;gap:10px}
+.k{color:var(--c);font-weight:800;font-size:14px}
+.cat{font-family:Fredoka;font-weight:600;font-size:34px;line-height:1.08}
+.tbar{height:10px;border-radius:5px;background:#14173a;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--c);transition:width .2s linear}
+.tleft{display:flex;justify-content:space-between;color:var(--soft);font-weight:800}
+.tleft b{font-family:Fredoka;font-size:26px;color:var(--ink)}
+.tleft.low b{color:#ff6f59}
+.big{font-family:Fredoka;font-weight:700;font-size:56px;line-height:1;color:var(--c)}
+.mid{font-family:Fredoka;font-weight:600;font-size:28px}
+.soft{color:var(--soft)}
+.bands{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.bands i{height:34px;border-radius:8px;background:#14173a;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#111}
+.track{position:relative;height:64px;border-radius:14px;background:#14173a;overflow:hidden}
+.track .path{position:absolute;left:14px;right:40px;top:50%;border-top:2px dashed rgba(255,255,255,.25)}
+.track svg{position:absolute;top:50%;width:46px;transform:translate(-50%,-50%) rotate(90deg);transition:left 1.2s}
+.track .s{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--soft);font-weight:800}
+.track .a{position:absolute;left:10px;bottom:4px;font-size:11px;color:var(--soft)}
+.sug{display:grid;gap:10px}
+.rk{display:grid;gap:8px}
+.rk div{display:flex;justify-content:space-between;background:#14173a;border-radius:12px;padding:10px 14px;border-left:6px solid var(--k);font-weight:800}
+.sub{border-left:5px solid var(--k);padding-left:12px}
+.sub b{display:block;color:var(--k)}
+.err{color:#ff9e9e;font-weight:700;font-size:14px}
+.pulse{animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><div class="hero"><h1>Decola G9</h1><p class="pulse">Carregando…</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const q=new URLSearchParams(location.search);
+let code=(q.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const ROCKET=c=>`<svg viewBox="0 0 60 130"><path d="M18 84 Q30 124 42 84Z" fill="#ffb53d"/><path d="M30 4 C46 22 48 50 46 84 H14 C12 50 14 22 30 4Z" fill="#f4f6ff"/><path d="M30 4 C40 15 44 26 45 34 H15 C16 26 20 15 30 4Z" fill="${c}"/><circle cx="30" cy="54" r="8" fill="#5fe1ff"/><path d="M14 64 L2 94 L14 88Z M46 64 L58 94 L46 88Z" fill="${c}"/></svg>`;
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let me=null,net=null,st=null,hist={},pend=null,tmr=null,lastKey='';
+
+function ask(){app.innerHTML=`<div class="hero">${ROCKET('#ffb53d')}<h1>Decola G9</h1><p>Feira do Conhecimento 2027 · Do Quintal às Estrelas</p></div>
+ <label class="f">Código da partida (aparece no telão)<input id="cd" maxlength="6" autocapitalize="characters" placeholder="Ex.: K7QF"></label><button class="btn" id="ok">Continuar</button>`;
+ const go=()=>{const v=document.getElementById('cd').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length>=4){code=v;start()}};
+ document.getElementById('ok').onclick=go;document.getElementById('cd').onkeydown=e=>{if(e.key==='Enter')go()}}
+
+function login(){let seg=-1;
+ app.innerHTML=`<div class="hero">${ROCKET('#ffb53d')}<h1>Decola G9</h1><p>Responda com a palavra mais rara e leve o foguete do seu segmento até as estrelas.</p></div>
+ <label class="f">Seu nome<input id="nm" maxlength="30" autocomplete="given-name" placeholder="Como quer aparecer"></label>
+ <div class="f soft" style="font-weight:700;font-size:15px">Seu segmento (seu foguete)</div>
+ <div class="segs">${S.map((s,k)=>`<button data-k="${k}" style="--k:${s.cor}" aria-pressed="false">${shortSeg(s)}</button>`).join('')}</div>
+ <button class="btn" id="go" disabled>Lançar</button><div class="err" id="er"></div>`;
+ const nm=document.getElementById('nm'),go=document.getElementById('go'),chk=()=>{go.disabled=!(nm.value.trim()&&seg>-1)};
+ nm.oninput=chk;app.querySelectorAll('.segs button').forEach(b=>b.onclick=()=>{seg=+b.dataset.k;app.querySelectorAll('.segs button').forEach(x=>x.setAttribute('aria-pressed',x===b));chk()});
+ go.onclick=async()=>{go.disabled=true;const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:nm.value.trim(),seg};
+  try{await net.join(p);me=p;ls.set('g9me-'+code,me);draw()}catch(e){document.getElementById('er').textContent='Não foi possível entrar. Verifique a internet e tente de novo.';go.disabled=false}}}
+
+function top(){const s=S[me.seg];return `<div class="top" style="--k:${s.cor}">${ROCKET(s.cor)}<span>Decola G9 · ${code}</span><span class="me">${esc(me.name)}</span></div>`}
+function bands(){return `<div class="bands">${Array.from({length:TOTAL_ROUNDS},(_,i)=>{const h=hist[i];const p=h&&h.pts!=null?h.pts:null;const col=p==null?'':p>=80?'#ffb53d':p>=60?'#ff9ec4':p>=40?'#5fe1ff':p>=20?'#b49bff':p>0?'#8a93b8':'#5a3040';return `<i style="${col?'background:'+col:''}">${p==null?'':p}</i>`}).join('')}</div>`}
+function track(){const k=me.seg,s=S[k],sc=st?st.score[k]:0,f=Math.min(1,sc/MAXP);return `<div class="track"><span class="a">Base de Alcântara</span><div class="path"></div><span class="s">Estrelas</span><svg viewBox="0 0 60 130" style="left:calc(26px + ${f} * (100% - 80px))">${ROCKET(s.cor).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></div>`}
+function revealed(){const k=me.seg,n=st?st.rv[k]:0;if(!n)return '';return `<div class="card"><div class="k">Subtemas que o seu foguete já revelou</div>${S[k].itens.slice(0,n).map(it=>`<div class="sub" style="--k:${S[k].cor}"><b>${esc(it.ano)}</b>${esc(it.sub)}</div>`).join('')}</div>`}
+
+function draw(){if(!me)return login();const s=S[me.seg];document.documentElement.style.setProperty('--c',s.cor);clearInterval(tmr);
+ const ph=st?st.phase:'idle',r=st?st.round:-1,cat=st?CATS[st.cat]:null,my=hist[r];
+ if(!st||ph==='idle'||ph==='lobby'){app.innerHTML=`${top()}<div class="hero"><h2 class="mid">Você está a bordo do foguete<br><span style="color:${s.cor}">${shortSeg(s)}</span></h2><p class="pulse">Aguardando a contagem regressiva no telão…</p></div>${track()}<div class="card"><div class="k">Como funciona</div><div>São ${TOTAL_ROUNDS} categorias, ${ROUND_SEC} segundos cada. Responda com a palavra que <b>pouca gente</b> da sala vai pensar: comum vale 10, rara vale até 80. A média do seu segmento faz o foguete subir e revelar os subtemas.</div></div>`;return}
+ if(ph==='open'){const left=()=>Math.max(0,st.dur-(Date.now()-st.opened)/1000);
+  if(my&&my.sent){app.innerHTML=`${top()}<div class="card"><div class="k">Rodada ${r+1} de ${TOTAL_ROUNDS}</div><div class="cat">${cat.t}</div></div><div class="card"><div class="soft">Sua resposta</div><div class="mid">${esc(my.word)}</div><div class="soft pulse">Enviada! Aguarde o fim da rodada.</div></div>${bands()}`;return}
+  if(left()<=0){app.innerHTML=`${top()}<div class="card"><div class="k">Rodada ${r+1} de ${TOTAL_ROUNDS}</div><div class="cat">${cat.t}</div></div><div class="card"><div class="mid">Tempo esgotado!</div><div class="soft">Sem resposta nesta rodada: 0 pontos.</div></div>${bands()}`;return}
+  app.innerHTML=`${top()}<div class="card"><div class="k">Rodada ${r+1} de ${TOTAL_ROUNDS} · categoria</div><div class="cat">${cat.t}</div><div class="tbar"><i id="tb"></i></div><div class="tleft" id="tl"><span>Pense numa palavra rara</span><b id="ts"></b></div></div>
+  <form id="fm" class="card" autocomplete="off"><input id="w" maxlength="40" placeholder="Sua palavra" enterkeyhint="send" autocapitalize="none"><button class="btn" id="sb">Enviar</button><div id="sg"></div><div class="err" id="er"></div></form>${bands()}`;
+  const w=document.getElementById('w');setTimeout(()=>w.focus(),60);
+  const tick=()=>{const l=left();document.getElementById('tb').style.width=(l/st.dur*100)+'%';document.getElementById('ts').textContent=Math.ceil(l)+' s';document.getElementById('tl').classList.toggle('low',l<=5);if(l<=0){clearInterval(tmr);if(!(hist[r]&&hist[r].sent))draw()}};tick();tmr=setInterval(tick,200);
+  document.getElementById('fm').onsubmit=e=>{e.preventDefault();const v=w.value.trim();if(!v)return;const sg=suggest(cat,v);
+   if(sg&&base(sg)!==base(v)){document.getElementById('sg').innerHTML=`<div class="sug"><div class="mid" style="font-size:22px">Você quis dizer <span style="color:var(--c)">${esc(sg)}</span>?</div><button type="button" class="btn" id="y1">Sim, enviar "${esc(sg)}"</button><button type="button" class="btn ghost" id="n1">Não, manter "${esc(v)}"</button></div>`;
+    document.getElementById('y1').onclick=()=>send(sg);document.getElementById('n1').onclick=()=>send(v);return}
+   send(v)};return}
+ if(ph==='closed'){app.innerHTML=`${top()}<div class="card"><div class="k">Rodada ${r+1} de ${TOTAL_ROUNDS}</div><div class="cat">${cat.t}</div></div><div class="card"><div class="soft">Sua resposta</div><div class="mid">${my&&my.word?esc(my.word):'—'}</div><div class="soft pulse">Contando as respostas da sala… olhe o telão!</div></div>${bands()}`;return}
+ if(ph==='scored'||ph==='finalRev'||ph==='final'){
+  if(my&&my.word&&my.pts==null){my.pts=st.pts[base(my.word)]||0;ls.set('g9h-'+code+'-'+me.id,hist)}
+  if(!my){hist[r]={word:'',pts:0};ls.set('g9h-'+code+'-'+me.id,hist)}
+  const p=hist[r]?hist[r].pts:0,tot=Object.values(hist).reduce((a,h)=>a+(h.pts||0),0);
+  if(ph==='final'){const rk=[0,1,2,3].sort((a,b)=>st.score[b]-st.score[a]);
+   app.innerHTML=`${top()}<div class="hero"><h1>Chegada às estrelas!</h1><p>Seus pontos na viagem</p><div class="big">${tot}</div></div>${bands()}<div class="card"><div class="k">Ordem de chegada</div><div class="rk">${rk.map((k,i)=>`<div style="--k:${S[k].cor}"><span>${i+1}º ${shortSeg(S[k])}</span><span>${st.score[k]}</span></div>`).join('')}</div></div>${revealed()}`;return}
+  app.innerHTML=`${top()}<div class="card"><div class="k">Rodada ${r+1} de ${TOTAL_ROUNDS} · ${cat.t}</div><div class="soft">Sua palavra</div><div class="mid">${my&&my.word?esc(my.word):'—'}</div><div class="big">${p}</div><div class="mid" style="font-size:22px">${LABEL(p)}</div></div>
+  <div class="card"><div class="k">Seu segmento nesta rodada</div><div class="mid">+${st.segRound[me.seg]} <span class="soft" style="font-size:16px">(média da equipe)</span></div>${track()}</div>${bands()}${revealed()}`;return}
+}
+async function send(v){const r=st.round;hist[r]={word:v,sent:false};const b=document.getElementById('sb');if(b)b.disabled=true;
+ for(let i=0;i<4;i++){try{await net.answer({round:r,player:me.id,seg:me.seg,word:v});hist[r].sent=true;ls.set('g9h-'+code+'-'+me.id,hist);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}draw();return}catch(e){await new Promise(z=>setTimeout(z,700))}}
+ const er=document.getElementById('er');if(er)er.textContent='Não foi possível enviar. Toque em Enviar de novo.';if(b)b.disabled=false}
+
+function onState(s){if(!s)return;const key=s.phase+'|'+s.round+'|'+JSON.stringify(s.score)+'|'+JSON.stringify(s.rv);const was=st;st=s;
+ if(was&&was.phase!=='open'&&s.phase==='open'&&navigator.vibrate)try{navigator.vibrate([120,60,120])}catch(e){}
+ if(key!==lastKey){lastKey=key;const typing=document.activeElement&&document.activeElement.id==='w'&&s.phase==='open'&&was&&was.phase==='open'&&was.round===s.round;if(!typing)draw()}}
+async function start(){net=makeNet(code);me=ls.get('g9me-'+code);hist=me?(ls.get('g9h-'+code+'-'+me.id)||{}):{};
+ try{onState(await net.getState())}catch(e){}net.onState(onState);if(!me)login();else if(!st)draw()}
+if(!code)ask();else start();
+}
+</script>
+</body>
+</html>
