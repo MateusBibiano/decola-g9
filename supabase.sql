@@ -36,6 +36,10 @@ create policy g9_players_all on public.g9_players for all to anon, authenticated
 drop policy if exists g9_answers_all on public.g9_answers;
 create policy g9_answers_all on public.g9_answers for all to anon, authenticated using (true) with check (true);
 
+-- Acesso pela chave pública (anon) às três tabelas
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.g9_games, public.g9_players, public.g9_answers to anon, authenticated;
+
 -- Tempo real (o telão recebe as respostas na hora e os celulares recebem as rodadas)
 do $$ begin
   begin alter publication supabase_realtime add table public.g9_games;   exception when duplicate_object then null; end;
