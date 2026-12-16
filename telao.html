@@ -330,7 +330,7 @@ function render(){const c=CATS[st.cat]||CATS[0],r=st.round+1;
  else if(st.phase==='final'){setHud(`<small>Fim da viagem · Do Quintal às Estrelas</small><h1>Chegada às estrelas!</h1>`);act.textContent='Nova partida';drawPod()}
  paintLabels()}
 function drawJoin(){const u=joinURL(),cnt=S.map((s,k)=>`<div style="--k:${s.cor}"><b>${segCount(k)}</b>${shortSeg(s)}</div>`).join('');
- join.innerHTML=`<div id="qr"></div><div><h2>Entre pelo celular</h2><div class="url">${esc(u)}</div><div class="code">Código da partida: <b>${st.code}</b></div><div class="cnt">${cnt}</div></div>`;
+ join.innerHTML=`<div id="qr"></div><div>${net.online?'':'<p style="background:#5a1f2a;border-radius:12px;padding:10px 14px;color:#ffd6d6;font-weight:800;margin:0 0 10px">Atenção: a chave do Supabase ainda não está no config.js. Neste modo os celulares NÃO se conectam ao telão.</p>'}<h2>Entre pelo celular</h2><div class="url">${esc(u)}</div><div class="code">Código da partida: <b>${st.code}</b></div><div class="cnt">${cnt}</div></div>`;
  const q=$('#qr');if(window.QRCode)new QRCode(q,{text:u,width:500,height:500,correctLevel:QRCode.CorrectLevel.M});else q.textContent=u}
 
 /* ---------- rodada ---------- */

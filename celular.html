@@ -81,6 +81,7 @@ function ask(){app.innerHTML=`<div class="hero">${ROCKET('#ffb53d')}<h1>Decola G
  document.getElementById('ok').onclick=go;document.getElementById('cd').onkeydown=e=>{if(e.key==='Enter')go()}}
 
 function login(){let seg=-1;
+ if(!net.online&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.protocol!=='file:'){app.innerHTML=`<div class="hero">${ROCKET('#ffb53d')}<h1>Decola G9</h1></div><div class="card"><div class="mid">O jogo ainda não está conectado</div><div class="soft">Falta configurar a chave do Supabase no telão. Avise o organizador.</div></div>`;return}
  app.innerHTML=`<div class="hero">${ROCKET('#ffb53d')}<h1>Decola G9</h1><p>Responda com a palavra mais rara e leve o foguete do seu segmento até as estrelas.</p></div>
  <label class="f">Seu nome<input id="nm" maxlength="30" autocomplete="given-name" placeholder="Como quer aparecer"></label>
  <div class="f soft" style="font-weight:700;font-size:15px">Seu segmento (seu foguete)</div>
