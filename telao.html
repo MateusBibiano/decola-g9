@@ -301,7 +301,7 @@ const RK=S.map((s,k)=>{
  return {r,curve,n:s.itens.length,len:pts.length,u:Math.min(s.itens.length,st.score[k]/MAXP*s.itens.length),target:0,pad}});
 RK.forEach((o,k)=>{o.target=o.u;placeRocket(o,o.u)});
 /* ---------- coordenadoras (ilustrações) ao lado da base de cada foguete ---------- */
-const COORDS={ei:'coords/ei.png?v=2',f1:'coords/f1.png',f2:'coords/f2.png',em:'coords/em.png'};
+const COORDS={ei:'coords/ei.png?v=2',f1:'coords/f1.png',f2:'coords/f2.png?v=2',em:'coords/em.png'};
 const CO=[];const nowS=()=>performance.now()/1000;
 S.forEach((s,k)=>{const url=COORDS[s.id];if(!url)return;
  const pos=new THREE.Vector3(s.x-15,-25,9);
