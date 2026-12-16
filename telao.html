@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Decola G9 · Telão</title>
+<title>Desafio dos Subtemas · Telão</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -337,12 +337,12 @@ let view='home';
 function setHud(h){hudtx.innerHTML=h}
 function render(){const c=CATS[st.cat]||CATS[0],r=st.round+1;
  join.hidden=!(st.phase==='idle'||st.phase==='lobby');wall.hidden=st.phase!=='closed';ringEl.classList.toggle('hide',st.phase!=='open');pod.hidden=st.phase!=='final';
- if(st.phase==='idle'){setHud(`<small>Feira do Conhecimento 2027 · Do Quintal às Estrelas</small><h1>Decola G9</h1><p>Responda com a palavra mais rara e leve o foguete do seu segmento até as estrelas. Cada astro alcançado revela um subtema.</p>`);act.textContent='Abrir sala'}
- else if(st.phase==='lobby'){setHud(`<small>Feira do Conhecimento 2027 · Do Quintal às Estrelas</small><h1>Decola G9</h1><p>Entrem pelo celular, escolham o seu segmento e aguardem a contagem.</p>`);act.textContent='Começar rodada 1'}
+ if(st.phase==='idle'){setHud(`<small>Feira do Conhecimento 2027</small><h1>Desafio dos Subtemas</h1><p>Responda com a palavra mais rara e leve o foguete do seu segmento até as estrelas. Cada astro alcançado revela um subtema.</p>`);act.textContent='Abrir sala'}
+ else if(st.phase==='lobby'){setHud(`<small>Feira do Conhecimento 2027</small><h1>Desafio dos Subtemas</h1><p>Entrem pelo celular, escolham o seu segmento e aguardem a contagem.</p>`);act.textContent='Começar rodada 1'}
  else if(st.phase==='open'){setHud(`<small>Rodada ${r} de ${TOTAL_ROUNDS} · responda no celular</small><h1>${c.t}</h1><p>A palavra mais <b>rara</b> leva o foguete mais longe. Comum vale 10, rara vale até 80.</p>`);act.textContent='Encerrar agora'}
  else if(st.phase==='closed'){setHud(`<small>Rodada ${r} de ${TOTAL_ROUNDS} · respostas da sala</small><h1>${c.t}</h1>`);act.textContent='Decolar foguetes';drawWall()}
  else if(st.phase==='scored'){setHud(`<small>Rodada ${r} de ${TOTAL_ROUNDS} · resultado</small><h1>${c.t}</h1><p>Média de pontos de cada segmento nesta rodada.</p>`);act.textContent=st.round<TOTAL_ROUNDS-1?`Rodada ${r+1} →`:'Chegada às estrelas →'}
- else if(st.phase==='final'){setHud(`<small>Fim da viagem · Do Quintal às Estrelas</small><h1>Chegada às estrelas!</h1>`);act.textContent='Nova partida';drawPod()}
+ else if(st.phase==='final'){setHud(`<small>Fim da viagem · Feira do Conhecimento 2027</small><h1>Chegada às estrelas!</h1>`);act.textContent='Nova partida';drawPod()}
  paintLabels()}
 function drawJoin(){const u=joinURL(),cnt=S.map((s,k)=>`<div style="--k:${s.cor}"><b>${segCount(k)}</b>${shortSeg(s)}</div>`).join('');
  join.innerHTML=`<div id="qr"></div><div>${net.online?'':'<p style="background:#5a1f2a;border-radius:12px;padding:10px 14px;color:#ffd6d6;font-weight:800;margin:0 0 10px">Atenção: a chave do Supabase ainda não está no config.js. Neste modo os celulares NÃO se conectam ao telão.</p>'}<h2>Entre pelo celular</h2><div class="url">${esc(u)}</div><div class="code">Código da partida: <b>${st.code}</b></div><div class="cnt">${cnt}</div></div>`;
