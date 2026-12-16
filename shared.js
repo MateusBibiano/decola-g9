@@ -111,3 +111,13 @@ function makeNet(code){
   onAnswer(cb){bc.addEventListener('message',e=>{if(e.data.t==='an')cb(e.data.a)})},
   local:{get,put}};
 }
+
+/* classificação final com desempate: 1) pontuação total 2) rodadas vencidas 3) melhor rodada 4) última rodada */
+const CRIT=['pontuação total','mais rodadas vencidas','melhor rodada','última rodada'];
+function rankSegs(score,hist){hist=hist||[];const K=[0,1,2,3];
+ const wins=K.map(k=>hist.filter(h=>{const m=Math.max(...h);return m>0&&h[k]===m}).length),best=K.map(k=>Math.max(0,...hist.map(h=>h[k]))),last=K.map(k=>hist.length?hist[hist.length-1][k]:0);
+ const key=k=>[score[k],wins[k],best[k],last[k]];
+ const cmp=(a,b)=>{const x=key(a),y=key(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return y[i]-x[i];return 0};
+ const order=[...K].sort(cmp),place=[];order.forEach((k,i)=>{place[k]=i&&cmp(order[i-1],k)===0?place[order[i-1]]:i+1});
+ let why=null;const a=key(order[0]),b=key(order[1]);if(a[0]===b[0]){const i=a.findIndex((v,j)=>v!==b[j]);why=i<0?'empate':CRIT[i]}
+ return {order,place,wins,best,last,why,champs:order.filter(k=>place[k]===1)}}

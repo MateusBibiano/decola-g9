@@ -112,12 +112,12 @@ function draw(){if(!me)return login();const s=S[me.seg];document.documentElement
     document.getElementById('y1').onclick=()=>send(sg);document.getElementById('n1').onclick=()=>send(v);return}
    send(v)};return}
  if(ph==='closed'){app.innerHTML=`${top()}<div class="card"><div class="k">Rodada ${r+1} de ${TOTAL_ROUNDS}</div><div class="cat">${cat.t}</div></div><div class="card"><div class="soft">Sua resposta</div><div class="mid">${my&&my.word?esc(my.word):'—'}</div><div class="soft pulse">Contando as respostas da sala… olhe o telão!</div></div>${bands()}`;return}
- if(ph==='scored'||ph==='finalRev'||ph==='final'){
+ if(ph==='scored'||ph==='finalRev'||ph==='champ'||ph==='final'){
   if(my&&my.word&&my.pts==null){my.pts=st.pts[base(my.word)]||0;ls.set('g9h-'+code+'-'+me.id,hist)}
   if(!my){hist[r]={word:'',pts:0};ls.set('g9h-'+code+'-'+me.id,hist)}
   const p=hist[r]?hist[r].pts:0,tot=Object.values(hist).reduce((a,h)=>a+(h.pts||0),0);
-  if(ph==='final'){const rk=[0,1,2,3].sort((a,b)=>st.score[b]-st.score[a]);
-   app.innerHTML=`${top()}<div class="hero"><h1>Chegada às estrelas!</h1><p>Seus pontos na viagem</p><div class="big">${tot}</div></div>${bands()}<div class="card"><div class="k">Ordem de chegada</div><div class="rk">${rk.map((k,i)=>`<div style="--k:${S[k].cor}"><span>${i+1}º ${shortSeg(S[k])}</span><span>${st.score[k]}</span></div>`).join('')}</div></div>${revealed()}`;return}
+  if(ph==='final'){const RR=rankSegs(st.score,st.hist),rk=RR.order;
+   app.innerHTML=`${top()}<div class="hero"><h1>${RR.champs.map(k=>shortSeg(S[k])).join(" e ")} ${RR.champs.length>1?"são as campeãs":"é a campeã"}!</h1><p>Seus pontos na viagem</p><div class="big">${tot}</div></div>${bands()}<div class="card"><div class="k">Ordem de chegada</div><div class="rk">${rk.map((k,i)=>`<div style="--k:${S[k].cor}"><span>${RR.place[k]}º ${shortSeg(S[k])}${RR.place[k]===1?' · campeã!':''}</span><span>${st.score[k]}</span></div>`).join('')}</div></div>${revealed()}`;return}
   app.innerHTML=`${top()}<div class="card"><div class="k">Rodada ${r+1} de ${TOTAL_ROUNDS} · ${cat.t}</div><div class="soft">Sua palavra</div><div class="mid">${my&&my.word?esc(my.word):'—'}</div><div class="big">${p}</div><div class="mid" style="font-size:22px">${LABEL(p)}</div></div>
   <div class="card"><div class="k">Seu segmento nesta rodada</div><div class="mid">+${st.segRound[me.seg]} <span class="soft" style="font-size:16px">(média da equipe)</span></div>${track()}</div>${bands()}${revealed()}`;return}
 }
