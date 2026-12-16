@@ -86,6 +86,8 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 #panel .ill svg{width:100%;height:100%}
 #panel .big{font-family:Fredoka;font-weight:500;font-size:clamp(28px,3vw,52px);line-height:1.12;transition:filter 1.2s,opacity 1.2s}
 #panel .big.veil{filter:blur(16px);opacity:.5}
+#panel .coo{display:flex;align-items:center;gap:12px;color:var(--soft);font-weight:800;font-size:clamp(13px,1.1vw,18px)}
+#panel .coo img{width:clamp(56px,6vw,90px);height:clamp(56px,6vw,90px);border-radius:50%;object-fit:cover;object-position:50% 12%;border:3px solid var(--c);background:#fff}
 #pod{position:fixed;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(5,8,22,.85) 35%,rgba(5,8,22,.4))}
 #pod[hidden]{display:none}
 #pod .box{display:grid;gap:12px;width:min(900px,92vw);margin-top:8vh}
@@ -298,6 +300,19 @@ const RK=S.map((s,k)=>{
  const r=mkRocket(new THREE.Color(s.cor).getHex());r.scale.setScalar(2.4);scene.add(r);
  return {r,curve,n:s.itens.length,len:pts.length,u:Math.min(s.itens.length,st.score[k]/MAXP*s.itens.length),target:0,pad}});
 RK.forEach((o,k)=>{o.target=o.u;placeRocket(o,o.u)});
+/* ---------- coordenadoras (ilustrações) ao lado da base de cada foguete ---------- */
+const COORDS={f2:'coords/f2.png'};
+const CO=[];const nowS=()=>performance.now()/1000;
+S.forEach((s,k)=>{const url=COORDS[s.id];if(!url)return;
+ const pos=new THREE.Vector3(s.x-15,-25,9);
+ const rock=lumpy(3.4,new THREE.Color(s.cor).multiplyScalar(.55).getHex(),.14);rock.scale.set(1.3,.45,1.1);rock.position.copy(pos).add(new THREE.Vector3(0,-1.2,0));scene.add(rock);
+ new THREE.TextureLoader().load(url,t=>{t.anisotropy=4;const h=15,w=h*t.image.width/t.image.height;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.center.set(.5,0);sp.scale.set(w,h,1);sp.position.copy(pos);scene.add(sp);CO.push({sp,seg:k,base:pos.y,w,h,tj:-9,tp:-9})})});
+function coordJump(){const t=nowS();CO.forEach(c=>c.tj=t)}
+function coordParty(k){const t=nowS();CO.forEach(c=>{if(c.seg===k)c.tp=t})}
+function coordFrame(time){const t=nowS();CO.forEach(c=>{c.sp.visible=view==='home'||tw.t<.35;let y=c.base+(still?0:Math.sin(time*1.6+c.seg)*.25),rot=still?0:Math.sin(time*.9+c.seg)*.03,sc=1;
+ const dj=t-c.tj;if(dj<1.8&&!still){const k=dj/1.8;y+=Math.abs(Math.sin(k*Math.PI*3))*3.2*(1-k)}
+ const dp=t-c.tp;if(dp<2.6&&!still){rot=Math.sin(dp*12)*.12;sc=1+Math.abs(Math.sin(dp*6))*.08;y+=Math.abs(Math.sin(dp*8))*1.2}
+ c.sp.position.y=y;c.sp.material.rotation=rot;c.sp.scale.set(c.w*sc,c.h*sc,1)})}
 function idxOf(o,u){return u<=1?2*u:u+1}
 function placeRocket(o,u){const t=Math.min(1,idxOf(o,u)/(o.len-1));const p=o.curve.getPoint(t);o.r.position.copy(p);
  const tan=o.curve.getTangent(Math.min(.999,t+.001)).normalize();if(u<.02)tan.set(0,1,0);o.r.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tan)}
@@ -354,15 +369,16 @@ wall.addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(
 let revQ=[];
 function launch(){st.phase='scored';const before=[...st.rv];
  S.forEach((s,k)=>{st.score[k]+=st.segRound[k];const n=s.itens.length;while(st.rv[k]<n&&st.score[k]>=MAXP*(st.rv[k]+1)/n){revQ.push(s.itens[st.rv[k]]);st.rv[k]++}});
- st.hist.push([...st.segRound]);push();render();beep(300,.7);
+ st.hist.push([...st.segRound]);push();render();beep(300,.7);coordJump();
  RK.forEach((o,k)=>{o.target=Math.min(o.n,st.score[k]/MAXP*o.n)});
  busy=true;setTimeout(()=>{shade();busy=false;nextReveal()},still?100:3600)}
 let busy=false;
-function nextReveal(){const it=revQ.shift();if(!it){if(view!=='home'){view='home';panel.classList.add('hide');hud.classList.remove('hide');fly(...homeView(),1.6)}
+const partyQ=new Set();
+function nextReveal(){const it=revQ.shift();if(!it){if(view!=='home'){view='home';panel.classList.add('hide');hud.classList.remove('hide');fly(...homeView(),1.6);const ks=[...partyQ];partyQ.clear();setTimeout(()=>ks.forEach(coordParty),1700)}
   if(st.phase==='finalRev'){st.phase='final';push();render()}return}
- view='body';hud.classList.add('hide');fly(...bodyView(it),2);beep(990,.25);
+ view='body';hud.classList.add('hide');fly(...bodyView(it),2);beep(990,.25);partyQ.add(it.si);
  panel.style.setProperty('--c',it.seg.cor);
- panel.innerHTML=`<div class="k">${it.seg.nome} · subtema desbloqueado!</div><div class="ano">${esc(it.ano)}</div><div class="ill">${ill(it.id)}</div><div class="big veil" id="rsub">${esc(it.sub)}</div>`;
+ panel.innerHTML=`<div class="k">${it.seg.nome} · subtema desbloqueado!</div><div class="ano">${esc(it.ano)}</div><div class="ill">${ill(it.id)}</div>${COORDS[it.seg.id]?`<div class="coo"><img src="${COORDS[it.seg.id]}" alt=""><span>Coordenação · ${shortSeg(it.seg)}</span></div>`:''}<div class="big veil" id="rsub">${esc(it.sub)}</div>`;
  panel.classList.remove('hide');setTimeout(()=>{const b=$('#rsub');if(b)b.classList.remove('veil')},still?0:1600);
  act.textContent=revQ.length?'Próximo subtema →':'Voltar ao universo'}
 function finalReveal(){st.phase='finalRev';S.forEach((s,k)=>{while(st.rv[k]<s.itens.length){revQ.push(s.itens[st.rv[k]]);st.rv[k]++}});
@@ -410,6 +426,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;
   o.r.userData.fl.scale.set(1,moving?1.4+Math.random()*.8:(o.u>0?.5:.15)+Math.random()*.15,1);o.r.userData.fg.material.opacity=moving?1:.4;
   if(!moving&&o.u>0&&!still)o.r.position.y+=Math.sin(time*2+o.n)*.12});
  const seenU=new Set();ITEMS.forEach(it=>{const u=it.obj3.uuid;const best=Math.max(...ITEMS.filter(x=>x.obj3.uuid===u).map(x=>lit.get(x.id)));if(seenU.has(u))return;seenU.add(u);const c=curLit.get(u+'v')??best;const v=c+(best-c)*Math.min(1,dt*1.5);curLit.set(u+'v',v);mats.get(it.id).forEach(m=>m.color.copy(m.userData.c0).multiplyScalar(v))});
+ coordFrame(time);
  placeLabels();R.render(scene,cam);requestAnimationFrame(frame)}
 cam.position.set(0,200,600);look.set(0,0,0);fly(...homeView(),2.5);
 render();
