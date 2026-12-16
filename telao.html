@@ -378,7 +378,7 @@ function action(){if(busy)return;
  if(st.phase==='final')return newGame()}
 act.addEventListener('click',action);
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();action()}else if(e.key==='f'||e.key==='F')toggleFs()});
-function newGame(){if(!confirmNew())return;st=fresh();net=makeNet(st.code);players.clear();answers.clear();revQ=[];wire();RK.forEach(o=>{o.u=o.target=0;placeRocket(o,0)});shade();saveLocal();render();modeInfo()}
+function newGame(force){if(!force&&!confirmNew())return;clearInterval(tmr);st=fresh();net=makeNet(st.code);players.clear();answers.clear();revQ=[];wire();RK.forEach(o=>{o.u=o.target=0;placeRocket(o,0)});shade();saveLocal();render();modeInfo()}
 let armed=0;function confirmNew(){const b=$('#mnew');if(Date.now()-armed<3000){armed=0;b.textContent='Nova partida (zera tudo)';return true}armed=Date.now();b.textContent='Toque de novo para confirmar';if(st.phase==='final'){act.textContent='Toque de novo: nova partida'}setTimeout(()=>{b.textContent='Nova partida (zera tudo)'},3000);return false}
 
 /* ---------- menu ---------- */
@@ -386,7 +386,7 @@ const menu=$('#menu');$('#mbtn').addEventListener('click',()=>{menu.hidden=!menu
 function toggleFs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
 $('#mfs').addEventListener('click',toggleFs);
 $('#mjoin').addEventListener('click',()=>{join.hidden=!join.hidden;if(!join.hidden)drawJoin()});
-$('#mnew').addEventListener('click',()=>{if(confirmNew())newGame()});
+$('#mnew').addEventListener('click',()=>{if(confirmNew())newGame(true)});
 function modeInfo(){$('#mode').textContent=(net.online?'Online':'Modo ensaio (sem Supabase)')+' · partida '+st.code;$('#minfo').textContent=net.online?'Conectado ao Supabase.':'Modo ensaio: celulares só funcionam em abas deste mesmo navegador. Preencha o config.js para usar de verdade.';$('#mbots').hidden=net.online}
 modeInfo();
 $('#mbots').addEventListener('click',async()=>{const names=['Ana','Bruno','Carla','Davi','Eva','Fábio','Gil','Hana','Ivo','Júlia'];
