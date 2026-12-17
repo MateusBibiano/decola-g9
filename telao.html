@@ -38,7 +38,8 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 .seg{background:rgba(8,12,30,.78);border:2px solid var(--k);border-radius:16px;padding:6px 14px;backdrop-filter:blur(4px)}
 .seg b{color:var(--k);font-size:clamp(10px,calc(1.2*var(--u)),21px)}
 .seg .sc{font-family:Fredoka;font-weight:700;font-size:clamp(17px,calc(2.3*var(--u)),40px);color:var(--ink);line-height:1}
-.seg .gain{color:var(--k);font-weight:800}
+.seg .sc .gain{color:var(--k);font-weight:800;font-size:1.25em}
+.seg .rd{display:block;font-size:.8em;color:var(--soft);margin-top:-2px}
 .seg .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden}
 .seg .bar i{display:block;height:100%;background:var(--k);transition:width .4s}
 #ctl{position:fixed;right:14px;bottom:14px;z-index:6;display:flex;gap:8px;align-items:center}
@@ -88,8 +89,8 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 #panel .big.veil{filter:blur(16px);opacity:.5}
 #panel .coo{animation:pop .7s .4s both;display:flex;align-items:center;gap:12px;color:var(--soft);font-weight:800;font-size:clamp(10px,calc(1.1*var(--u)),18px)}
 #panel .coo img{width:clamp(39px,calc(6*var(--u)),90px);height:clamp(39px,calc(6*var(--u)),90px);border-radius:50%;object-fit:cover;object-position:50% 12%;border:3px solid var(--c);background:#fff}
-.bub{position:fixed;left:0;top:0;z-index:4;transform:translate(-50%,-100%);background:#fff;color:#14162b;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(12px,calc(1.5*var(--u)),28px);line-height:1.15;padding:.45em .8em;border-radius:18px;border:4px solid var(--k);white-space:nowrap;pointer-events:none;transition:opacity .3s;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-.bub::after{content:"";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);border:9px solid transparent;border-top-color:var(--k);border-bottom:0}
+.bub{position:fixed;left:0;top:0;z-index:4;transform:translate(-50%,-100%);background:#fff;color:#14162b;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(12px,calc(1.5*var(--u)),28px);line-height:1.15;padding:.45em .8em;border-radius:18px;border:4px solid var(--k);white-space:normal;text-align:center;width:max-content;max-width:min(24vw,15em);pointer-events:none;transition:opacity .3s;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.bub::after{content:"";position:absolute;left:calc(50% + var(--ax,0px));bottom:-12px;transform:translateX(-50%);border:9px solid transparent;border-top-color:var(--k);border-bottom:0}
 .bub.pop{animation:bpop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bpop{from{transform:translate(-50%,-100%) scale(.4)}}
 #pod{position:fixed;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(5,8,22,.85) 35%,rgba(5,8,22,.4))}
@@ -388,15 +389,28 @@ function fixedText(c){const ph=st.phase,r=st.segRound||[0,0,0,0];
  if(ph==='scored'){const mx=Math.max(...r);return mx&&r[c.seg]===mx?'Voamos mais alto!':'Vai, foguete!'}
  if(ph==='final'){const R=rankSegs(st.score,st.hist,st.tb);return R.place[c.seg]===1?(R.champs.length>1?'Campeãs juntas!':'Somos campeãs!'):['','','Que viagem incrível!','Chegamos juntas!','Missão cumprida!'][R.place[c.seg]]||'Missão cumprida!'}
  return null}
-function placeBubbles(){const t=nowS(),ph=st.phase,rot=ph==='open'||ph==='lobby',fix=ph==='closed'||ph==='scored'||ph==='final';
+function placeBubbles(){const BL=[],t=nowS(),ph=st.phase,rot=ph==='open'||ph==='lobby',fix=ph==='closed'||ph==='scored'||ph==='final';
  CO.forEach(c=>{const key=ph+'|'+st.round;if(!intro&&key!==c.key){c.key=key;c.since=t;c.next=t+.2+c.seg*.35;c.bub.textContent=''}
   if(intro){if(c.itx&&c.bub.textContent!==c.itx){c.bub.textContent=c.itx;c.bub.classList.remove('pop');void c.bub.offsetWidth;c.bub.classList.add('pop')}
-   btmp.copy(c.sp.position);btmp.y=c.sp.position.y+c.sp.scale.y+.6;btmp.project(cam);c.bub.style.left=Math.min(innerWidth-c.bub.offsetWidth/2-8,Math.max(c.bub.offsetWidth/2+8,(btmp.x+1)/2*innerWidth))+'px';c.bub.style.top=((1-btmp.y)/2*innerHeight)+'px';c.bub.style.opacity=c.itx&&btmp.z<1?1:0;c.key='';return}
+   const on=!!c.itx;c.bub.style.opacity=on?1:0;if(on)BL.push(anchor(c));c.key='';return}
   const show=view==='home'&&tw.t>.9&&(rot||fix)&&!(ph==='final'&&!pod.hidden)&&!(ph==='scored'&&t-c.since>7);
   if(!show){c.bub.style.opacity=0;return}
   if(t>=c.next){const txt=rot?cheerText(c):fixedText(c);if(txt&&txt!==c.bub.textContent){c.bub.textContent=txt;c.bub.classList.remove('pop');void c.bub.offsetWidth;c.bub.classList.add('pop')}c.next=rot?t+(ph==='open'?3.2:5)+Math.random()*1.6:t+999}
-  btmp.copy(c.sp.position);btmp.y=c.sp.position.y+c.sp.scale.y+.6;btmp.project(cam);
-  c.bub.style.left=Math.min(innerWidth-c.bub.offsetWidth/2-8,Math.max(c.bub.offsetWidth/2+8,(btmp.x+1)/2*innerWidth))+'px';c.bub.style.top=((1-btmp.y)/2*innerHeight)+'px';c.bub.style.opacity=c.bub.textContent?1:0})}
+  const on=!!c.bub.textContent;c.bub.style.opacity=on?1:0;if(on)BL.push(anchor(c))});
+ layoutBubbles(BL)}
+/* posiciona os balões acima da cabeça, sem sair da tela e sem sobrepor uns aos outros */
+function anchor(c){btmp.copy(c.sp.position);btmp.y=c.sp.position.y+c.sp.scale.y+.3;btmp.project(cam);
+ return {c,ax:(btmp.x+1)/2*innerWidth,ay:(1-btmp.y)/2*innerHeight-14,w:c.bub.offsetWidth,h:c.bub.offsetHeight,vis:btmp.z<1}}
+function layoutBubbles(L){const W=innerWidth,m=8,g=10;L=L.filter(b=>{if(!b.vis)b.c.bub.style.opacity=0;return b.vis});
+ L.forEach(b=>{b.x=Math.min(W-b.w/2-m,Math.max(b.w/2+m,b.ax));b.y=b.ay});L.sort((a,b)=>a.ax-b.ax);
+ for(let it=0;it<6;it++){let moved=false;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];
+  const vo=Math.min(a.y,b.y)>Math.max(a.y,b.y)-Math.max(a.h,b.h);const need=(a.w+b.w)/2+g-(b.x-a.x);
+  if(vo&&need>0){a.x-=need/2;b.x+=need/2;moved=true}}
+  L.forEach(b=>{b.x=Math.min(W-b.w/2-m,Math.max(b.w/2+m,b.x))});if(!moved)break}
+ /* se ainda sobrepõe (tela estreita), sobe um balão sim, outro não */
+ for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];if((a.w+b.w)/2+g-(b.x-a.x)>0&&Math.abs(a.y-b.y)<b.h)b.y=a.y-a.h-g}
+ const top=intro?8:(hud.getBoundingClientRect().bottom||0)+6;
+ L.forEach(b=>{const y=Math.max(top+b.h,b.y);b.c.bub.style.left=b.x+'px';b.c.bub.style.top=y+'px';b.c.bub.style.setProperty('--ax',Math.max(-b.w/2+22,Math.min(b.w/2-22,b.ax-b.x))+'px')})}
 /* estrelinhas que explodem em volta delas */
 const SPK=[];
 function burst(c,n=46){if(still||!c)return;const o=c.sp.position.clone();o.y+=c.sp.scale.y*.55;const p=new Float32Array(n*3),v=[];
@@ -426,10 +440,16 @@ const labels=$('#labels');
 const segLab=S.map((s,k)=>{const d=document.createElement('div');d.className='lab seg';d.style.setProperty('--k',s.cor);labels.append(d);return d});
 const astLab=ITEMS.map(it=>{const d=document.createElement('div');d.className='lab';labels.append(d);return d});
 function paintLabels(){S.forEach((s,k)=>{const n=segCount(k),a=segAns(k);
-  segLab[k].innerHTML=`<b>${shortSeg(s)}</b><div class="sc">${st.score[k]}${st.phase==='scored'&&st.segRound[k]?` <span class="gain">+${st.segRound[k]}</span>`:''}</div><span>${st.phase==='open'?`${a} de ${n} responderam`:`${n} a bordo`}</span>${st.phase==='open'?`<div class="bar"><i style="width:${n?a/n*100:0}%"></i></div>`:''}`});
+  segLab[k].innerHTML=`<b>${shortSeg(s)}</b>${scoreLine(k)}<span>${st.phase==='open'?`${a} de ${n} responderam`:`${n} a bordo`}</span>${st.phase==='open'?`<div class="bar"><i style="width:${n?a/n*100:0}%"></i></div>`:''}`});
  ITEMS.forEach((it,i)=>{const on=it.ii<st.rv[it.si];astLab[i].className='lab'+(on?'':' q');astLab[i].innerHTML=on?`<b>${esc(it.curto)}</b>`:'<b>?</b>'})}
 function refreshCounts(){paintLabels();if(st.phase==='idle'||st.phase==='lobby')drawJoin()}
 const tmp=new THREE.Vector3();
+/* placar por rodada: o acumulado fica em segredo até o anúncio da campeã */
+function scoreLine(k){const ph=st.phase,h=st.hist;
+ if(ph==='scored')return `<div class="sc"><span class="gain">+${st.segRound[k]}</span></div><span class="rd">nesta rodada</span>`;
+ if(ph==='champ'||ph==='finalRev')return `<div class="sc">?</div><span class="rd">total no anúncio</span>`;
+ if(h.length)return `<div class="sc">${h[h.length-1][k]}</div><span class="rd">na rodada ${h.length}</span>`;
+ return `<div class="sc">–</div>`}
 function placeLabels(){const w=innerWidth,h=innerHeight,home=view==='home'&&tw.t>.9&&st.phase!=='final';
  const segOn=home&&!(st.phase==='idle'||st.phase==='lobby')&&wall.hidden;
  S.forEach((s,k)=>{tmp.copy(RK[k].pad).add(new THREE.Vector3(0,-4,0)).project(cam);segLab[k].style.left=(tmp.x+1)/2*w+'px';segLab[k].style.top=(1-tmp.y)/2*h+'px';segLab[k].style.opacity=segOn?1:0});
@@ -446,7 +466,7 @@ function render(){const c=CATS[st.cat]||CATS[0],r=st.round+1;
  else if(st.phase==='lobby'){setHud(`<small>Feira do Conhecimento 2027</small><h1>Desafio dos Subtemas</h1><p>Entrem pelo celular, escolham o seu segmento e aguardem a contagem.</p>`);act.textContent='Começar rodada 1'}
  else if(st.phase==='open'){setHud(`<small>Rodada ${r} de ${TOTAL_ROUNDS} · responda no celular</small><h1>${c.t}</h1><p>A palavra mais <b>rara</b> leva o foguete mais longe. Comum vale 10, rara vale até 80.</p>`);act.textContent='Encerrar agora'}
  else if(st.phase==='closed'){setHud(`<small>Rodada ${r} de ${TOTAL_ROUNDS} · respostas da sala</small><h1>${c.t}</h1>`);act.textContent='Decolar foguetes';drawWall()}
- else if(st.phase==='scored'){setHud(`<small>Rodada ${r} de ${TOTAL_ROUNDS} · resultado</small><h1>${c.t}</h1><p>Média de pontos de cada segmento nesta rodada.</p>`);act.textContent=st.round<TOTAL_ROUNDS-1?`Rodada ${r+1} →`:'Chegada às estrelas →'}
+ else if(st.phase==='scored'){setHud(`<small>Rodada ${r} de ${TOTAL_ROUNDS} · resultado</small><h1>${c.t}</h1><p>Média de pontos de cada segmento <b>nesta rodada</b>. O total acumulado só aparece no anúncio da campeã!</p>`);act.textContent=st.round<TOTAL_ROUNDS-1?`Rodada ${r+1} →`:'Chegada às estrelas →'}
  else if(st.phase==='champ'){setHud(`<small>Fim da viagem · todos os subtemas revelados</small><h1>Quem é a equipe campeã?</h1><p>Vence a maior <b>pontuação total</b>. Em caso de empate: rodadas vencidas → palavras exclusivas → participação → melhor rodada → última rodada → sorteio.</p>`);act.textContent='Anunciar a equipe campeã'}
  else if(st.phase==='final'){setHud(`<small>Fim da viagem · Feira do Conhecimento 2027</small><h1>Equipe campeã!</h1>`);act.textContent=byeDone?'Nova partida':'Despedida: até 2027';drawPod()}
  paintLabels()}
