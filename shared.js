@@ -112,12 +112,14 @@ function makeNet(code){
   local:{get,put}};
 }
 
-/* classificação final com desempate: 1) pontuação total 2) rodadas vencidas 3) melhor rodada 4) última rodada */
-const CRIT=['pontuação total','mais rodadas vencidas','melhor rodada','última rodada'];
-function rankSegs(score,hist){hist=hist||[];const K=[0,1,2,3];
+/* classificação final com desempate (sempre há uma campeã):
+ 1) pontuação total 2) rodadas vencidas 3) palavras exclusivas 4) participação 5) melhor rodada 6) última rodada 7) sorteio */
+const CRIT=['pontuação total','mais rodadas vencidas','mais palavras exclusivas','maior participação','melhor rodada','última rodada','sorteio'];
+function rankSegs(score,hist,tb){hist=hist||[];tb=tb||{};const K=[0,1,2,3];
  const wins=K.map(k=>hist.filter(h=>{const m=Math.max(...h);return m>0&&h[k]===m}).length),best=K.map(k=>Math.max(0,...hist.map(h=>h[k]))),last=K.map(k=>hist.length?hist[hist.length-1][k]:0);
- const key=k=>[score[k],wins[k],best[k],last[k]];
- const cmp=(a,b)=>{const x=key(a),y=key(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return y[i]-x[i];return 0};
- const order=[...K].sort(cmp),place=[];order.forEach((k,i)=>{place[k]=i&&cmp(order[i-1],k)===0?place[order[i-1]]:i+1});
- let why=null;const a=key(order[0]),b=key(order[1]);if(a[0]===b[0]){const i=a.findIndex((v,j)=>v!==b[j]);why=i<0?'empate':CRIT[i]}
- return {order,place,wins,best,last,why,champs:order.filter(k=>place[k]===1)}}
+ const uni=tb.uni||[0,0,0,0],part=tb.part||[0,0,0,0],draw=tb.draw||[.4,.3,.2,.1];
+ const key=k=>[score[k],wins[k],uni[k],part[k],best[k],last[k],draw[k]];
+ const cmp=(a,b)=>{const x=key(a),y=key(b);for(let i=0;i<7;i++)if(x[i]!==y[i])return y[i]-x[i];return 0};
+ const order=[...K].sort(cmp),place=[];order.forEach((k,i)=>{place[k]=i+1});
+ let why=null;const a=key(order[0]),b=key(order[1]);if(a[0]===b[0]){const i=a.findIndex((v,j)=>v!==b[j]);why=CRIT[i<0?6:i]}
+ return {order,place,wins,best,last,uni,part,why,champs:[order[0]]}}
