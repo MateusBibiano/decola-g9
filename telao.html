@@ -400,7 +400,7 @@ function placeBubbles(){const BL=[],t=nowS(),ph=st.phase,rot=ph==='open'||ph==='
  layoutBubbles(BL)}
 /* posiciona os balões acima da cabeça, sem sair da tela e sem sobrepor uns aos outros */
 function anchor(c){btmp.copy(c.sp.position);btmp.y=c.sp.position.y+c.sp.scale.y+.3;btmp.project(cam);
- return {c,ax:(btmp.x+1)/2*innerWidth,ay:(1-btmp.y)/2*innerHeight-14,w:c.bub.offsetWidth,h:c.bub.offsetHeight,vis:btmp.z<1}}
+ return {c,ax:(btmp.x+1)/2*innerWidth,ay:(1-btmp.y)/2*innerHeight-14,w:c.bub.offsetWidth,h:c.bub.offsetHeight,vis:btmp.z<1&&btmp.x>-1.02&&btmp.x<1.02&&btmp.y>-1.05&&btmp.y<1.1}}
 function layoutBubbles(L){const W=innerWidth,m=8,g=10;L=L.filter(b=>{if(!b.vis)b.c.bub.style.opacity=0;return b.vis});
  L.forEach(b=>{b.x=Math.min(W-b.w/2-m,Math.max(b.w/2+m,b.ax));b.y=b.ay});L.sort((a,b)=>a.ax-b.ax);
  for(let it=0;it<6;it++){let moved=false;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];
@@ -625,7 +625,7 @@ function introFrame(time){const t=nowS()-intro.t0,K=intro.keys;
  if(t>5.2)once('d',()=>{iel.ttl.classList.remove('on');iel.warp.style.opacity=0;beep(220,.5)});
  S.forEach((s,k)=>{const t1=IT.cap0+k*IT.seg;
   if(t>t1+.2)once('s'+k,()=>{iel.cap.style.setProperty('--k',s.cor);iel.cap.innerHTML=`<small>Tripulação</small><b>${esc(s.nome)}</b><i></i>`;iel.cap.className='cap';void iel.cap.offsetWidth;iel.cap.classList.add('on');const c=coBy(k);if(c){c.tj=nowS();burst(c);c.itx=IBUB[k]}beep(520+k*120,.18)});
-  if(t>t1+IT.seg-.25)once('e'+k,()=>{iel.cap.classList.remove('on')})});
+  if(t>t1+IT.seg-.25)once('e'+k,()=>{iel.cap.classList.remove('on');const c=coBy(k);if(c)c.itx=''})});
  const tc=IT.cap0+IT.seg*4+1.6;
  if(t>tc-.6)once('cl',()=>{CO.forEach(c=>{c.itx=''})});
  [3,2,1].forEach((n,i)=>{if(t>tc+i)once('n'+n,()=>{iel.cd.innerHTML=`<span>${n}</span>`;beep(660,.2)})});
